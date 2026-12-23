@@ -124,13 +124,13 @@ class MainActivity : Activity() {
         content.addView(makeButton("Новая партия / очистить учёт") { confirmResetGame() }, matchWidth().apply { bottomMargin = dp(6) })
 
         deckSpinner = addSpinner(content, "Размер колоды", CardCatalog.supportedDeckSizes.map(Int::toString), initialDeck.toString())
-        playersSpinner = addSpinner(content, "Игроков всего (включая тебя)", (2..6).map(Int::toString), prefs.getInt("players", 3).coerceIn(2, 6).toString())
+        playersSpinner = addSpinner(content, "Игроков всего (включая тебя)", (2..6).map(Int::toString), prefs.getInt("players", 2).coerceIn(2, 6).toString())
         opponentCountsInput = EditText(this).apply {
             setTextColor(0xFFFFFFFF.toInt())
             setHintTextColor(0xFF8D909B.toInt())
             setSingleLine(true)
             inputType = android.text.InputType.TYPE_CLASS_TEXT
-            setText(prefs.getString("opponent_counts", "6,6"))
+            setText(prefs.getString("opponent_counts", "6"))
             hint = "Например: 6,6"
             setPadding(dp(12), dp(9), dp(12), dp(9))
             setBackgroundColor(0xFF252833.toInt())
