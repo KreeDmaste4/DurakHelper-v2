@@ -49,6 +49,50 @@ class CardEngineTest {
         assertEquals(23, result.estimatedDrawPile)
     }
 
+    @Test fun attackAdvisorPrefersAnAttackThatCannotBeBeaten() {
+        val lowRisk = PlayingCard("6", Suit.HEARTS)
+        val highRisk = PlayingCard("A", Suit.CLUBS)
+        val hand = listOf(highRisk, lowRisk)
+        val known = hand.toSet()
+        val suggestions = MoveAdvisor.recommendAttacks(
+            hand = hand,
+            deckSize = 24,
+            knownCards = known,
+            knownOpponentCards = emptyList(),
+            opponentHandCount = 1,
+            trump = Suit.SPADES
+        )
+        assertEquals(lowRisk, suggestions.first().card)
+        assertEquals(0.0, suggestions.first().chanceOpponentCanBeat, 0.0)
+    }
+
+    @Test fun knownOpponentBeaterMakesAttackRiskOneHundredPercent() {
+        val attack = PlayingCard("6", Suit.HEARTS)
+        val knownBeater = PlayingCard("7", Suit.HEARTS)
+        val ownHand = setOf(attack)
+        val opponentHand = listOf(knownBeater)
+        val suggestions = MoveAdvisor.recommendAttacks(
+            hand = ownHand,
+            deckSize = 24,
+            knownCards = ownHand + opponentHand,
+            knownOpponentCards = opponentHand,
+            opponentHandCount = 1,
+            trump = Suit.SPADES
+        )
+        assertEquals(1.0, suggestions.single().chanceOpponentCanBeat, 0.0)
+    }
+
+    @Test fun defenseAdvisorUsesLowestNonTrumpBeforeTrump() {
+        val attack = PlayingCard("8", Suit.HEARTS)
+        val hand = listOf(
+            PlayingCard("6", Suit.SPADES),
+            PlayingCard("9", Suit.HEARTS),
+            PlayingCard("10", Suit.HEARTS)
+        )
+        val defenses = MoveAdvisor.recommendDefenses(hand, attack, Suit.SPADES)
+        assertEquals(listOf(hand[1], hand[2], hand[0]), defenses)
+    }
+
     @Test fun trumpBeatsNonTrumpButNotHigherTrumpOnlyBySuitRule() {
         val ledger = CardLedger(36)
         val attack = PlayingCard("A", Suit.CLUBS)

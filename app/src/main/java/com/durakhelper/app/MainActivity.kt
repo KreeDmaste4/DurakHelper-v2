@@ -28,6 +28,7 @@ import com.durakhelper.app.capture.ScreenCaptureService
 import com.durakhelper.app.engine.CardCatalog
 import com.durakhelper.app.engine.CardLedger
 import com.durakhelper.app.engine.CardZone
+import com.durakhelper.app.engine.MoveAdvisor
 import com.durakhelper.app.engine.PlayingCard
 import com.durakhelper.app.engine.Suit
 import java.util.Locale
@@ -320,6 +321,41 @@ class MainActivity : Activity() {
             opponent.chanceToBeat?.let {
                 output.append("\n  Шанс иметь карту для отбоя: ${String.format(Locale.US, "%.1f", it * 100)}%")
             }
+        }
+
+        val myHand = ledger.cardsIn(CardZone.HAND)
+        if (counts.size == 1 && myHand.isNotEmpty()) {
+            if (attackCard == null) {
+                val suggestions = MoveAdvisor.recommendAttacks(
+                    hand = myHand,
+                    deckSize = ledger.deckSize,
+                    knownCards = ledger.allKnown(),
+                    knownOpponentCards = ledger.opponentCards(1),
+                    opponentHandCount = counts.first(),
+                    trump = trump
+                )
+                output.append("\n\nРЕКОМЕНДАЦИЯ ДЛЯ АТАКИ")
+                suggestions.take(3).forEachIndexed { index, move ->
+                    output.append("\n${index + 1}. ${move.card.shortName} — шанс отбоя ${String.format(Locale.US, "%.1f", move.chanceOpponentCanBeat * 100)}%")
+                    output.append("; цена карты: ${move.resourceCost}")
+                }
+                if (suggestions.isEmpty()) output.append("\nНет доступных карт для атаки.")
+                output.append("\nОценка вероятностная: неизвестные карты распределяются случайно.")
+            } else {
+                val defenses = MoveAdvisor.recommendDefenses(myHand, attackCard, trump)
+                output.append("\n\nРЕКОМЕНДАЦИЯ ДЛЯ ЗАЩИТЫ")
+                if (defenses.isEmpty()) {
+                    output.append("\nВ отмеченной руке нет карты, которая бьёт ${attackCard.shortName}.")
+                } else {
+                    output.append("\nЛучший экономный вариант: ${defenses.first().shortName}")
+                    output.append("\nДругие варианты: ${defenses.drop(1).joinToString(" ") { it.shortName }.ifBlank { "нет" }}")
+                    output.append("\nСначала предлагаются некозырные карты, затем самые младшие козыри.")
+                }
+            }
+        } else if (myHand.isEmpty()) {
+            output.append("\n\nЧтобы получить рекомендацию хода, сначала отметь свои карты в разделе «Мои карты».")
+        } else {
+            output.append("\n\nПодбор хода пока рассчитан для партии 1 на 1. Для нескольких соперников отображается статистика вероятностей.")
         }
         result.consistencyMessage?.let { output.append("\n\nПроверка данных: $it") }
         output.append("\n\nОценка предполагает случайное распределение неизвестных карт. Событие «забрал» переносит открытые карты со стола в известную руку выбранного соперника. Сам факт взятия не доказывает, что игрок не мог отбиться.")
