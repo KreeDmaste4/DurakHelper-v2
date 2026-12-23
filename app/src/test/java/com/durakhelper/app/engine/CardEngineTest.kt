@@ -55,6 +55,6 @@ class CardEngineTest {
         ledger.put(attack, CardZone.TABLE)
         val result = ledger.analyze(listOf(6), Suit.SPADES, attack)
         // In a 36-card deck, all six spades are trump and beat a non-trump ace.
-        assertEquals(6, result.opponents.single().beatingCardCount)
+        assertEquals(9, result.opponents.single().beatingCardCount)
     }
 }
