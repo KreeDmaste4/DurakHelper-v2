@@ -50,10 +50,10 @@ class CardEngineTest {
     }
 
     @Test fun attackAdvisorPrefersAnAttackThatCannotBeBeaten() {
-        val lowRisk = PlayingCard("6", Suit.HEARTS)
+        val lowRisk = PlayingCard("9", Suit.HEARTS)
         val highRisk = PlayingCard("A", Suit.CLUBS)
         val hand = listOf(highRisk, lowRisk)
-        val known = hand.toSet()
+        val known = CardCatalog.cards(24).toSet()
         val suggestions = MoveAdvisor.recommendAttacks(
             hand = hand,
             deckSize = 24,
@@ -67,8 +67,8 @@ class CardEngineTest {
     }
 
     @Test fun knownOpponentBeaterMakesAttackRiskOneHundredPercent() {
-        val attack = PlayingCard("6", Suit.HEARTS)
-        val knownBeater = PlayingCard("7", Suit.HEARTS)
+        val attack = PlayingCard("9", Suit.HEARTS)
+        val knownBeater = PlayingCard("10", Suit.HEARTS)
         val ownHand = setOf(attack)
         val opponentHand = listOf(knownBeater)
         val suggestions = MoveAdvisor.recommendAttacks(
